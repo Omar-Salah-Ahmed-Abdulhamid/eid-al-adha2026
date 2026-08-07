@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيد أضحى مبارك</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- إضافة خط Great Vibes للتوقيع الكلاسيكي مع الخطوط العربية -->
+    <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;700&family=Cairo:wght@400;600;800&family=Great+Vibes&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-purple: #3e0c9e; 
+            --bg-purple-dark: #1b0354;
+            --text-white: #ffffff;
+            --accent-green: #00ff88; 
+            --accent-gold: #ffd700;
+        }
+
+        body {
+            background: radial-gradient(circle at center, var(--bg-purple) 0%, var(--bg-purple-dark) 100%);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            color: var(--text-white);
+            font-family: 'Cairo', sans-serif;
+            position: relative;
+        }
+
+        /* كانفاس الألعاب النارية */
+        #fireworksCanvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none;
+        }
+
+        /* الهلال والنجمة */
+        .crescent-container {
+            position: absolute;
+            top: 20px; right: 20px;
+            width: clamp(60px, 10vw, 100px); /* حجم متجاوب */
+            height: clamp(60px, 10vw, 100px);
+            z-index: 5;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        /* التايبوجرافي (متجاوب بالكامل) */
+        .calligraphy-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: clamp(10vh, 15vh, 20vh);
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.4));
+        }
+
+        .font-reem { font-family: 'Reem Kufi', sans-serif; }
+        
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* استخدام clamp لضمان التجاوب على كل الشاشات بدون تداخل */
+        .word-eid { 
+            font-size: clamp(4rem, 10vw, 6rem); 
+            line-height: 0.8; 
+            margin-left: clamp(20px, 8vw, 60px); 
+            color: #fff; 
+        }
+        .word-adha { 
+            font-size: clamp(6rem, 16vw, 10rem); 
+            line-height: 0.8; 
+            color: var(--accent-green); 
+            margin-top: -10px; 
+            z-index: 2; 
+        }
+        .word-mubarak { 
+            font-size: clamp(4rem, 12vw, 6.5rem); 
+            line-height: 0.8; 
+            margin-right: clamp(20px, 8vw, 60px); 
+            margin-top: 15px; /* تم زيادة المسافة هنا لمنع التداخل */
+            color: #fff; 
+        }
+
+        /* البلالين (قابلة للضغط) */
+        .balloon-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; /* Container itself shouldn't block clicks */
+            z-index: 20;
+            overflow: hidden;
+        }
+
+        .balloon {
+            width: clamp(35px, 5vw, 45px);
+            height: clamp(45px, 6vw, 55px);
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            position: absolute;
+            bottom: -100px;
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.15), inset 5px 5px 10px rgba(255,255,255,0.3);
+            opacity: 0.9;
+            pointer-events: auto; /* السماح بالضغط على البالونة */
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .balloon:active {
+            transform: scale(0.9);
+        }
+
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -25px; left: 50%;
+            transform: translateX(-50%);
+            width: 1px; height: 30px;
+            background: rgba(255,255,255,0.4);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(-5deg); opacity: 0; }
+            10% { opacity: 0.9; }
+            50% { transform: translateY(-60vh) rotate(5deg); }
+            100% { transform: translateY(-120vh) rotate(-5deg); opacity: 0; }
+        }
+
+        /* تأثير فرقعة البالونة (الشظايا) */
+        .balloon-frag {
+            position: absolute;
+            z-index: 21;
+            pointer-events: none;
+            border-radius: 4px;
+            animation: popFrag 0.4s ease-out forwards;
+        }
+
+        @keyframes popFrag {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        /* جزيئات الحلويات والشوكولاتة بواقعية 3D */
+        .candy-wrapper {
+            position: absolute;
+            z-index: 25;
+            pointer-events: none;
+            animation: fallCandy 2.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            filter: drop-shadow(0 8px 6px rgba(0,0,0,0.4));
+        }
+
+        .candy-inner {
+            animation: tumbleCandy 1.5s linear infinite;
+            transform-style: preserve-3d;
+        }
+
+        @keyframes tumbleCandy {
+            0% { transform: rotate3d(1, 1, 1, 0deg); }
+            100% { transform: rotate3d(1, 1, 1, 360deg); }
+        }
+
+        @keyframes fallCandy {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            15% { transform: translate(calc(var(--tx) * 0.6), -80px) scale(1.2); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 0; }
+        }
+
+        /* الخروف التفاعلي (متجاوب) */
+        .sheep-container {
+            position: absolute;
+            bottom: clamp(20px, 5vh, 40px);
+            left: 50%;
+            transform: translateX(-50%) scale(clamp(0.7, 1.2vw, 1));
+            z-index: 15;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.2));
+            animation: floatSheep 4s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .sheep-container:hover {
+            transform: translateX(-50%) scale(clamp(0.8, 1.3vw, 1.15));
+            filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.6));
+            animation-play-state: paused;
+        }
+
+        @keyframes floatSheep {
+            0%, 100% { transform: translateX(-50%) translateY(0) scale(var(--base-scale, 1)); }
+            50% { transform: translateX(-50%) translateY(-12px) scale(var(--base-scale, 1)); }
+        }
+
+        /* بطاقة التهنئة */
+        .card-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(14, 2, 41, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .card-overlay.active { opacity: 1; pointer-events: all; }
+
+        .card-content {
+            background: linear-gradient(135deg, rgba(20, 5, 50, 0.95), rgba(10, 2, 30, 0.98));
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.7), inset 0 0 20px rgba(255, 215, 0, 0.05);
+            border-radius: 24px;
+            padding: clamp(30px, 5vw, 50px) clamp(20px, 5vw, 40px);
+            text-align: center;
+            max-width: 90%;
+            width: 420px;
+            transform: scale(0.8) translateY(40px);
+            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-overlay.active .card-content { transform: scale(1) translateY(0); }
+
+        /* شكل القوس الإسلامي المودرن داخل الكارت */
+        .islamic-arch {
+            position: absolute;
+            top: 15px; left: 15px; right: 15px; bottom: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-top-left-radius: 50vw;
+            border-top-right-radius: 50vw;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .deco-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: -1;
+            opacity: 0.4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- صوت التكبيرات -->
+    <audio id="takbeeratAudio" loop>
+        <source src="https://ia800301.us.archive.org/3/items/EidTakbeerat_772/EidTakbeerat.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- البلالين المتطايرة -->
+    <div class="balloon-container" id="balloonContainer"></div>
+
+    <!-- كانفاس الألعاب النارية -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- الهلال الاحترافي -->
+    <div class="crescent-container">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="moonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#d4d4d4"/>
+                </linearGradient>
+            </defs>
+            <path d="M50 5 C 20 5, 5 25, 10 55 C 15 85, 45 95, 75 80 C 45 80, 25 55, 45 20 C 50 12, 60 7, 75 5 C 65 3, 55 5, 50 5 Z" fill="url(#moonGrad)" filter="drop-shadow(0 0 12px rgba(255,255,255,0.6))"/>
+            <polygon points="75,20 78,28 86,28 80,33 82,41 75,36 68,41 70,33 64,28 72,28" fill="var(--accent-gold)" filter="drop-shadow(0 0 8px var(--accent-gold))"/>
+        </svg>
+    </div>
+
+    <!-- التايبوجرافي -->
+    <div class="calligraphy-container font-reem font-bold relative">
+        <div class="word-eid fade-in-up" style="animation-delay: 0.1s;">عِـيد</div>
+        <div class="word-adha fade-in-up relative" style="animation-delay: 0.5s;">
+            أضْحَى
+            <span class="text-white text-3xl md:text-5xl absolute -bottom-4 -left-4 transform -rotate-12 opacity-80">~</span>
+        </div>
+        <div class="word-mubarak fade-in-up" style="animation-delay: 0.9s;">مُبَارَك</div>
+    </div>
+
+    <!-- الخروف -->
+    <div class="sheep-container" id="sheepBtn">
+        <svg width="140" height="140" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="165" rx="45" ry="8" fill="rgba(0,0,0,0.3)" />
+            <rect x="75" y="140" width="12" height="25" rx="6" fill="#1e1e24"/>
+            <rect x="115" y="140" width="12" height="25" rx="6" fill="#1e1e24"/>
+            <rect x="65" y="135" width="10" height="20" rx="5" fill="#1e1e24" opacity="0.6"/>
+            <rect x="125" y="135" width="10" height="20" rx="5" fill="#1e1e24" opacity="0.6"/>
+            <circle cx="100" cy="110" r="45" fill="#f8f9fa"/>
+            <circle cx="65" cy="115" r="32" fill="#f8f9fa"/>
+            <circle cx="135" cy="115" r="32" fill="#f8f9fa"/>
+            <circle cx="75" cy="85" r="35" fill="#f8f9fa"/>
+            <circle cx="125" cy="85" r="35" fill="#f8f9fa"/>
+            <circle cx="100" cy="75" r="40" fill="#f8f9fa"/>
+            <path d="M82 95 C82 65, 118 65, 118 95 L112 140 C112 152, 88 152, 88 140 Z" fill="#1e1e24"/>
+            <path d="M85 92 C50 75, 45 110, 65 125 C75 130, 80 120, 80 120" stroke="var(--accent-gold)" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <path d="M115 92 C150 75, 155 110, 135 125 C125 130, 120 120, 120 120" stroke="var(--accent-gold)" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="93" cy="108" r="3.5" fill="#ffffff"/>
+            <circle cx="107" cy="108" r="3.5" fill="#ffffff"/>
+            <circle cx="100" cy="80" r="18" fill="#ffffff"/>
+            <circle cx="88" cy="85" r="12" fill="#ffffff"/>
+            <circle cx="112" cy="85" r="12" fill="#ffffff"/>
+        </svg>
+    </div>
+
+    <!-- بطاقة التهنئة -->
+    <div class="card-overlay" id="cardOverlay">
+        <div class="card-content">
+            <!-- خلفية النقوش الإسلامية (أرابيسك هندسي دقيق مستوحى من الصورة) -->
+            <div class="absolute inset-0 z-0 opacity-[0.18]" style="background-image: url('data:image/svg+xml,%3Csvg width=\'120\' height=\'120\' viewBox=\'0 0 120 120\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' stroke=\'%23ffd700\' stroke-width=\'0.75\' opacity=\'0.7\'%3E%3Cpath d=\'M60 20 L70 45 L95 45 L75 60 L85 85 L60 70 L35 85 L45 60 L25 45 L50 45 Z\'/%3E%3Crect x=\'31.7\' y=\'31.7\' width=\'56.6\' height=\'56.6\' transform=\'rotate(45 60 60)\'/%3E%3Crect x=\'31.7\' y=\'31.7\' width=\'56.6\' height=\'56.6\'/%3E%3Ccircle cx=\'60\' cy=\'60\' r=\'40\'/%3E%3Ccircle cx=\'60\' cy=\'60\' r=\'55\' stroke-dasharray=\'3 5\'/%3E%3Cline x1=\'60\' y1=\'0\' x2=\'60\' y2=\'120\'/%3E%3Cline x1=\'0\' y1=\'60\' x2=\'120\' y2=\'60\'/%3E%3Cline x1=\'17.6\' y1=\'17.6\' x2=\'102.4\' y2=\'102.4\'/%3E%3Cline x1=\'17.6\' y1=\'102.4\' x2=\'102.4\' y2=\'17.6\'/%3E%3C/g%3E%3C/svg%3E'); background-size: 140px 140px; background-position: center;"></div>
+            
+            <div class="islamic-arch"></div>
+            <div class="deco-circle bg-green-900 w-32 h-32 top-0 left-0 opacity-30"></div>
+            <div class="deco-circle bg-purple-900 w-40 h-40 bottom-0 right-0 opacity-30"></div>
+            
+            <div class="relative z-10">
+                <!-- هلال إسلامي -->
+                <svg class="w-16 h-16 mx-auto mb-6 text-accent-gold drop-shadow-lg" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M55 10 A 40 40 0 1 0 90 65 A 45 45 0 1 1 55 10 Z"/>
+                </svg>
+                
+                <h2 class="font-reem text-3xl md:text-4xl text-accent-gold mb-6 drop-shadow-md">كل عام وأنتم بخير</h2>
+                <p class="text-base md:text-lg leading-relaxed text-gray-200 mb-6 font-cairo px-4">
+                    بمناسبة حلول عيد الأضحى المبارك،<br>
+                    نسأل الله أن يتقبل منا ومنكم صالح الأعمال،<br>
+                    وأن يعيده علينا وعليكم باليُمن والبركات.
+                </p>
+
+                <!-- التوقيع الرئاسي -->
+                <div class="mt-8 pt-6 border-t border-accent-gold/20 flex flex-col items-center">
+                    <p class="text-4xl text-accent-gold drop-shadow-md opacity-90" style="font-family: 'Great Vibes', cursive; letter-spacing: 2px;">Omar Salah</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- الصوت ---
+            const takbeeratAudio = document.getElementById('takbeeratAudio');
+            let isAudioPlaying = false;
+
+            const playAudio = () => {
+                if (!isAudioPlaying) {
+                    takbeeratAudio.volume = 0.5;
+                    let playPromise = takbeeratAudio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.then(() => {
+                            isAudioPlaying = true;
+                        }).catch(error => {
+                            console.log("في انتظار تفاعل المستخدم لتشغيل الصوت");
+                        });
+                    }
+                }
+            };
+
+            window.addEventListener('click', playAudio, { once: true });
+            window.addEventListener('touchstart', playAudio, { once: true });
+            window.addEventListener('keydown', playAudio, { once: true });
+
+            // --- بطاقة التهنئة ---
+            const sheepBtn = document.getElementById('sheepBtn');
+            const cardOverlay = document.getElementById('cardOverlay');
+
+            sheepBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); 
+                playAudio(); 
+                cardOverlay.classList.add('active');
+            });
+
+            // إغلاق البطاقة عند الضغط في أي مكان عليها
+            cardOverlay.addEventListener('click', () => {
+                cardOverlay.classList.remove('active');
+            });
+
+            // --- نظام الحلويات والشوكولاتة (Candy Particles) الواقعية ---
+            const candiesList = ['🍬', '🍫', '🍭', '🍩', '🎁'];
+            
+            function spawnCandies(x, y) {
+                const particleCount = Math.floor(Math.random() * 10) + 12; // 12-22 حلوى
+                
+                for(let i = 0; i < particleCount; i++) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'candy-wrapper';
+                    wrapper.style.left = `${x}px`;
+                    wrapper.style.top = `${y}px`;
+
+                    const inner = document.createElement('div');
+                    inner.className = 'candy-inner';
+                    inner.innerText = candiesList[Math.floor(Math.random() * candiesList.length)];
+                    
+                    // حجم عشوائي
+                    inner.style.fontSize = `${Math.random() * 1.5 + 1.2}rem`;
+                    // سرعة دوران عشوائية لإعطاء واقعية 3D
+                    inner.style.animationDuration = `${Math.random() * 1 + 0.5}s`;
+                    
+                    wrapper.appendChild(inner);
+                    
+                    // اتجاهات السقوط (انتشار دائري)
+                    const angle = Math.random() * Math.PI * 2;
+                    const spread = Math.random() * 200 + 80; 
+                    const fallDistance = window.innerHeight - y + 200; 
+                    
+                    wrapper.style.setProperty('--tx', `${Math.cos(angle) * spread}px`);
+                    wrapper.style.setProperty('--ty', `${fallDistance}px`);
+                    
+                    document.body.appendChild(wrapper);
+                    
+                    setTimeout(() => wrapper.remove(), 2500);
+                }
+            }
+
+            function spawnFragments(x, y, color) {
+                for(let i = 0; i < 8; i++) {
+                    const frag = document.createElement('div');
+                    frag.className = 'balloon-frag';
+                    frag.style.left = `${x}px`;
+                    frag.style.top = `${y}px`;
+                    
+                    // تغيير شكل الشظايا عشوائياً (دوائر ومربعات)
+                    if (Math.random() > 0.5) frag.style.borderRadius = '50%';
+                    
+                    frag.style.width = `${Math.random() * 10 + 5}px`;
+                    frag.style.height = frag.style.width;
+                    frag.style.backgroundColor = color;
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = Math.random() * 100 + 40;
+                    frag.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                    frag.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+                    
+                    document.body.appendChild(frag);
+                    setTimeout(() => frag.remove(), 400);
+                }
+            }
+
+            // --- البلالين ---
+            const balloonContainer = document.getElementById('balloonContainer');
+            const balloonColors = ['#00ff88', '#ffffff', '#ffd700', '#9d4edd', '#00e5ff'];
+            
+            function popBalloon(e) {
+                e.preventDefault(); 
+                e.stopPropagation(); 
+                playAudio(); 
+                
+                // حساب مركز البالونة
+                let rect = this.getBoundingClientRect();
+                let x = rect.left + (rect.width / 2);
+                let y = rect.top + (rect.height / 2);
+                let color = this.style.backgroundColor;
+                
+                // اهتزاز خفيف للشاشة لواقعية الفرقعة
+                document.body.style.transform = 'scale(0.99)';
+                setTimeout(() => document.body.style.transform = 'scale(1)', 50);
+
+                // إزالة البالونة
+                this.remove();
+                
+                // إطلاق الشظايا والحلويات
+                spawnFragments(x, y, color);
+                spawnCandies(x, y);
+            }
+
+            function spawnBalloon() {
+                const balloon = document.createElement('div');
+                balloon.className = 'balloon';
+                balloon.style.left = Math.random() * 90 + 5 + 'vw';
+                balloon.style.backgroundColor = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+                
+                const duration = Math.random() * 15 + 15; 
+                balloon.style.animation = `floatUp ${duration}s linear forwards`;
+                
+                // ربط أحداث الضغط واللمس للفرقعة
+                balloon.addEventListener('mousedown', popBalloon);
+                balloon.addEventListener('touchstart', popBalloon);
+                
+                balloonContainer.appendChild(balloon);
+                setTimeout(() => { if(balloon.parentNode) balloon.remove(); }, duration * 1000);
+            }
+
+            setInterval(spawnBalloon, 2500);
+            for(let i=0; i<6; i++) setTimeout(spawnBalloon, i * 700);
+
+            // --- الألعاب النارية ---
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+            
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                
+                // تحديث حجم الخروف برمجياً (لضمان عمله في كل الحالات)
+                const sheep = document.getElementById('sheepBtn');
+                let scale = width < 768 ? (width / 768) * 0.9 : 1;
+                sheep.style.setProperty('--base-scale', scale);
+            });
+            window.dispatchEvent(new Event('resize')); // تشغيلها مرة عند البداية
+
+            const particles = [];
+            const fwColors = ['#00ff88', '#ffffff', '#ffd700', '#00e5ff'];
+
+            class Particle {
+                constructor(x, y, color) {
+                    this.x = x; this.y = y; this.color = color;
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 2 + 0.5; 
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.01 + 0.005; 
+                    this.history = [];
+                }
+                update() {
+                    this.vy += 0.02; 
+                    this.history.push({x: this.x, y: this.y});
+                    if (this.history.length > 5) this.history.shift();
+                    this.x += this.vx; this.y += this.vy; this.alpha -= this.decay;
+                }
+                draw(ctx) {
+                    ctx.save(); ctx.globalAlpha = this.alpha; ctx.beginPath();
+                    if(this.history.length > 0) {
+                        ctx.moveTo(this.history[0].x, this.history[0].y);
+                        for(let i = 1; i < this.history.length; i++) ctx.lineTo(this.history[i].x, this.history[i].y);
+                        ctx.lineTo(this.x, this.y);
+                    }
+                    ctx.strokeStyle = this.color; ctx.lineCap = 'round'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+                }
+            }
+
+            function animateFireworks() {
+                ctx.clearRect(0, 0, width, height);
+                if (Math.random() < 0.015) {
+                    const x = Math.random() * width;
+                    const y = Math.random() * (height * 0.6); 
+                    const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+                    const count = Math.floor(Math.random() * 15) + 20; 
+                    for (let i = 0; i < count; i++) particles.push(new Particle(x, y, color));
+                }
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    particles[i].update(); particles[i].draw(ctx);
+                    if (particles[i].alpha <= 0) particles.splice(i, 1);
+                }
+                requestAnimationFrame(animateFireworks);
+            }
+            animateFireworks();
+        });
+    </script>
+</body>
+</html>
